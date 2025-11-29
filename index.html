@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Torneo de hamburgueserías – Alpine + JS</title>
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+<style>
+    :root {
+    --bg: #f4f6fb;
+    --card-bg: #ffffff;
+    --primary: #5b21b6;        /* violeta oscuro */
+    --primary-soft: #ede9fe;   /* violeta clarito */
+    --text-main: #111827;
+    --text-soft: #6b7280;
+    --border-soft: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: radial-gradient(circle at top left, #e9d5ff, #eef2ff 35%, #f4f6fb 70%);
+    color: var(--text-main);
+    }
+
+    .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+    }
+
+    /* HEADER CON FRANJA VIOLETA */
+    header.hero {
+    position: relative;
+    margin-bottom: 28px;
+    padding-top: 16px;
+    }
+
+    .hero-strip {
+    position: absolute;
+    inset: 22px 0 auto 0;
+    height: 70px;
+    background: linear-gradient(90deg, #4c1d95, #7c3aed);
+    opacity: 0.2;
+    border-radius: 999px;
+    }
+
+    .hero-inner {
+    position: relative;
+    text-align: center;
+    padding: 22px 16px 20px;
+    }
+
+    .hero-inner h1 {
+    margin: 0 0 8px;
+    font-size: 2.1rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #312e81;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.7);
+    }
+
+    .hero-inner p {
+    margin: 0 auto;
+    color: var(--text-soft);
+    max-width: 700px;
+    line-height: 1.5;
+    }
+
+    .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 500;
+    margin-bottom: 10px;
+    }
+
+    .badge span {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--primary);
+    }
+
+    .layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    }
+
+    .column {
+    flex: 1 1 320px;
+    min-width: 0;
+    }
+
+    .card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 16px 18px 18px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    border: 1px solid var(--border-soft);
+    }
+
+    .card h2 {
+    margin: 0 0 6px;
+    font-size: 1.2rem;
+    }
+
+    .card p {
+    margin: 0 0 12px;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+    }
+
+    .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 12px;
+    margin-bottom: 10px;
+    }
+
+    label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    display: block;
+    margin-bottom: 2px;
+    }
+
+    input, select {
+    width: 100%;
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+    padding: 6px 10px;
+    font-size: 0.9rem;
+    outline: none;
+    background: #f9fafb;
+    transition: border 0.1s ease, background 0.1s ease;
+    }
+
+    input:focus, select:focus {
+    border-color: var(--primary);
+    background: #fff;
+    }
+
+    button {
+    border: none;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--primary);
+    color: white;
+    transition: transform 0.05s ease, box-shadow 0.1s ease, background 0.1s ease;
+    box-shadow: 0 4px 14px rgba(91, 33, 182, 0.25);
+    }
+
+    button:hover {
+    background: #4c1d95;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(91, 33, 182, 0.35);
+    }
+
+    ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    }
+
+    .item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px dashed #e5e7eb;
+    }
+
+    .item:last-child { border-bottom: none; }
+
+    .small-text {
+    font-size: 0.75rem;
+    color: var(--text-soft);
+    margin-top: 4px;
+    }
+
+    .pill {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    color: var(--text-soft);
+    }
+
+    table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 0.9rem;
+    }
+
+    th, td {
+    border: 1px solid var(--border-soft);
+    padding: 6px 8px;
+    text-align: center;
+    }
+
+    th {
+    background: #f9fafb;
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--text-soft);
+    }
+
+    tbody tr:nth-child(even) { background: #f9fafb; }
+
+    @media (max-width: 768px) {
+    .page { padding: 18px 12px 32px; }
+    .hero-strip { display:none; }
+    }
+</style>
+</head>
+<body>
+
+<div class="page" x-data="torneoHamburgueseriasApp()" x-init="init()">
+<header class="hero">
+    <div class="hero-strip"></div>
+    <div class="hero-inner">
+        <h1>Torneo de hamburgueserías rápidas</h1>
+        <p>
+            Simulación de un <strong>torneo todos contra todos</strong> entre hamburgueserías
+            (McDonald's, Burger King y Mostaza) usando <strong>JavaScript + Alpine.js</strong>.
+            Cada local tiene un nivel de <strong>sabor</strong> y de <strong>rapidez</strong>;
+            en cada duelo se imaginan <strong>3 jurados</strong> que les ponen notas y
+            se arma una tabla de posiciones como en una liga.
+        </p>
+    </div>
+</header>
+
+<div class="layout">
+    <!-- COLUMNA IZQUIERDA: lista + actualización -->
+    <div class="column">
+        <div class="card" style="margin-bottom:16px;">
+            <h2>Hamburgueserías</h2>
+            <p>Locales que compiten y sus niveles de sabor y rapidez (entre 0 y 1).</p>
+
+            <ul style="max-height: 190px; overflow-y: auto;">
+                <template x-for="h in hamburgueserias" :key="h.nombre">
+                    <li class="item">
+                        <div>
+                            <strong x-text="h.nombre"></strong>
+                            <div class="small-text">
+                                Sabor: <span x-text="h.sabor.toFixed(2)"></span> ·
+                                Rapidez: <span x-text="h.rapidez.toFixed(2)"></span>
+                            </div>
+                        </div>
+                        <span class="pill">Compite</span>
+                    </li>
+                </template>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>Actualizar valores</h2>
+            <p>
+                Cambiá los valores de <strong>sabor</strong> y <strong>rapidez</strong>
+                (entre 0 y 1) y volvé a simular el torneo para ver cómo cambia la tabla.
+            </p>
+
+            <div class="form-grid">
+                <div>
+                    <label for="hamb-select">Hamburguesería</label>
+                    <select id="hamb-select" x-model="seleccionadaNombre">
+                        <template x-for="h in hamburgueserias" :key="'sel-' + h.nombre">
+                            <option :value="h.nombre" x-text="h.nombre"></option>
+                        </template>
+                    </select>
+                </div>
+                <div>
+                    <label for="sabor-input">Nuevo sabor (0 a 1)</label>
+                    <input id="sabor-input" type="number" min="0" max="1" step="0.05"
+                        x-model.number="saborInput">
+                </div>
+                <div>
+                    <label for="rapidez-input">Nueva rapidez (0 a 1)</label>
+                    <input id="rapidez-input" type="number" min="0" max="1" step="0.05"
+                        x-model.number="rapidezInput">
+                </div>
+            </div>
+
+            <button @click="guardarValores()">
+                💾 Guardar y volver a simular
+            </button>
+
+            <p class="small-text">
+                Acá se ve el uso de <strong>x-model</strong>, modificación de un
+                <strong>array de objetos</strong> y una función que recalcula todo el torneo.
+            </p>
+        </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: tabla + explicación -->
+    <div class="column">
+        <div class="card">
+            <h2>Tabla de posiciones</h2>
+            <p>
+                Cómo se simula cada duelo entre dos hamburgueserías:
+            </p>
+            <ul class="small-text" style="margin-top:0; margin-bottom:8px;">
+                <li>Participan <strong>3 jurados</strong>.</li>
+                <li>Cada jurado calcula una nota de <strong>0 a 10</strong> según:
+                    70% sabor, 30% rapidez y un poco de azar.</li>
+                <li>La nota final de cada local en ese duelo es el
+                    <strong>promedio de las 3 notas</strong>, redondeado.</li>
+                <li>Si una tiene más nota final que la otra → gana y suma
+                    <strong>3 puntos de torneo</strong>.</li>
+                <li>Si empatan en nota final → cada una suma
+                    <strong>1 punto de torneo</strong>.</li>
+            </ul>
+            <p class="small-text" style="margin-top:0;">
+                Todo esto se hace en la función
+                <code>simularDuelo(h1, h2)</code>, que recibe
+                <strong>dos hamburgueserías como parámetros</strong>.
+            </p>
+
+            <button @click="jugarTorneo()">
+                🍔 Volver a simular torneo
+            </button>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pos</th>
+                        <th>Hamburguesería</th>
+                        <th>Puntos (torneo)</th>
+                        <th>Total nota propia</th>
+                        <th>Total nota rival</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template x-for="(fila, index) in tabla" :key="fila.nombre">
+                        <tr>
+                            <td x-text="index + 1"></td>
+                            <td x-text="fila.nombre"></td>
+                            <td x-text="fila.puntos"></td>
+                            <td x-text="fila.pf"></td>
+                            <td x-text="fila.pc"></td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+
+            <p class="small-text" x-show="tabla.length > 0">
+                Ganadora del torneo:
+                <strong x-text="tabla[0].nombre"></strong>
+                con <span x-text="tabla[0].puntos"></span> puntos.
+            </p>
+
+            <p class="small-text">
+                <strong>Puntos (torneo)</strong> = 3 por ganar, 1 por empate, 0 por perder.<br>
+                <strong>Total nota propia</strong> = suma de todas las notas finales de jurado
+                que recibió la hamburguesería en sus duelos.<br>
+                <strong>Total nota rival</strong> = suma de las notas que sacaron sus rivales
+                cuando jugaron contra ella.
+            </p>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<script>
+function torneoHamburgueseriasApp() {
+    return {
+        // Datos base: solo 3 hamburgueserías
+        hamburgueserias: [
+            { nombre: "McDonald's",   sabor: 0.7,  rapidez: 0.95 },
+            { nombre: "Burger King",  sabor: 0.75, rapidez: 0.85 },
+            { nombre: "Mostaza",      sabor: 0.72, rapidez: 0.80 }
+        ],
+
+        // Tabla de posiciones
+        tabla: [],
+
+        // Estado UI para edición
+        seleccionadaNombre: "",
+        saborInput: 0.7,
+        rapidezInput: 0.9,
+
+        init() {
+            if (this.hamburgueserias.length > 0) {
+                this.seleccionadaNombre = this.hamburgueserias[0].nombre;
+                this.saborInput = this.hamburgueserias[0].sabor;
+                this.rapidezInput = this.hamburgueserias[0].rapidez;
+            }
+            this.jugarTorneo();
+        },
+
+        hamburgueseriaActual() {
+            return this.hamburgueserias.find(h => h.nombre === this.seleccionadaNombre) || null;
+        },
+
+        // Calcula la nota que da UN jurado a una hamburguesería
+        notaDeUnJurado(h) {
+            // base entre 0 y 1: 70% sabor, 30% rapidez
+            const base = h.sabor * 0.7 + h.rapidez * 0.3;
+            // azar entre -0.2 y +0.2 aproximadamente
+            const azar = (Math.random() - 0.5) * 0.4;
+            let valor = base + azar;
+
+            if (valor < 0) valor = 0;
+            if (valor > 1) valor = 1;
+
+            // lo llevamos a escala 0..10
+            return valor * 10;
+        },
+
+        // Función con PARÁMETROS: simula un duelo entre dos hamburgueserías
+        simularDuelo(h1, h2) {
+            const jurados = 3;
+            let suma1 = 0;
+            let suma2 = 0;
+
+            for (let i = 0; i < jurados; i++) {
+                suma1 += this.notaDeUnJurado(h1);
+                suma2 += this.notaDeUnJurado(h2);
+            }
+
+            // promedio de las 3 notas
+            let promedio1 = Math.round(suma1 / jurados);
+            let promedio2 = Math.round(suma2 / jurados);
+
+            return { puntaje1: promedio1, puntaje2: promedio2 };
+        },
+
+        resetTabla() {
+            this.tabla = this.hamburgueserias.map(h => ({
+                nombre: h.nombre,
+                puntos: 0,
+                pf: 0, // total nota propia
+                pc: 0  // total nota rival
+            }));
+        },
+
+        // Función con PARÁMETROS: registra resultado del duelo
+        registrarResultado(nombre1, nombre2, puntaje1, puntaje2) {
+            const fila1 = this.tabla.find(f => f.nombre === nombre1);
+            const fila2 = this.tabla.find(f => f.nombre === nombre2);
+
+            fila1.pf += puntaje1;
+            fila1.pc += puntaje2;
+            fila2.pf += puntaje2;
+            fila2.pc += puntaje1;
+
+            if (puntaje1 > puntaje2) {
+                fila1.puntos += 3;
+            } else if (puntaje2 > puntaje1) {
+                fila2.puntos += 3;
+            } else {
+                fila1.puntos += 1;
+                fila2.puntos += 1;
+            }
+        },
+
+        // Torneo todos contra todos con for anidado
+        jugarTorneo() {
+            this.resetTabla();
+
+            for (let i = 0; i < this.hamburgueserias.length; i++) {
+                for (let j = i + 1; j < this.hamburgueserias.length; j++) {
+                    const h1 = this.hamburgueserias[i];
+                    const h2 = this.hurgueserias[j];
+                }
+            }
+        },
+
+        // Actualiza stats de una hamburguesería y vuelve a simular
+        guardarValores() {
+            const h = this.hamburgueseriaActual();
+            if (!h) return;
+
+            if (this.saborInput < 0) this.saborInput = 0;
+            if (this.saborInput > 1) this.saborInput = 1;
+            if (this.rapidezInput < 0) this.rapidezInput = 0;
+            if (this.rapidezInput > 1) this.rapidezInput = 1;
+
+            h.sabor = this.saborInput;
+            h.rapidez = this.rapidezInput;
+
+            this.jugarTorneo();
+        }
+    }
+}
+</script>
+
+</body>
+</html>
